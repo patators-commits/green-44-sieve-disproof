@@ -2,10 +2,10 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "IntegralBoxUniqueness.minimum_surface_box_unique_two",
-    "IntegralBoxUniqueness.three_dimensional_explicit_counterexample",
-    "IntegralBoxUniqueness.minimum_surface_box_not_unique",
-    "IntegralBoxUniqueness.nonunique_every_dimension"
+    "Green44.not_green_44",
+    "Green44.explicit_witness_100000",
+    "Green44.half_density_lower_bound",
+    "Green44.not_eventual_green_44"
   ],
   "definition_names": [],
   "permitted_axioms": [

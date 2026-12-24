@@ -1,86 +1,96 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 
 @[expose] public section
 
 /-!
-# Dimensional Classification and Higher-Dimensional Non-Uniqueness of Minimum-Surface Integral Boxes
+# Refutation and Half-Density Interval-Band Lower Bounds for Green's Open Problem 44
 
-Standalone human-auditable statement surface resolving the open uniqueness question of
-J. Rotgé and G. Tenenbaum (*On integral boxes of minimal surface*, `arXiv:2602.02349`,
-February 2026, Introduction, following equation (1.1)), using the exact definitions of
-`FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean`:
+Standalone human-auditable statement surface resolving in the negative the exact Lean formulation
+of Ben Green's Open Problem 44 in `FormalConjectures/GreensOpenProblems/44.lean` (closely related
+to Erdős Problem 1202):
 
-1. `minimum_surface_box_unique_two`: in dimension `k = 2`, every positive volume `n ≥ 1` admits a
-   unique sorted minimum-surface integral box.
-2. `three_dimensional_explicit_counterexample`: in dimension `k = 3`, at the 9-prime product
-   `witnessVolume`, there exist two distinct sorted integral boxes `U ≠ V` achieving the exact
-   minimum half-surface area `witnessMinHalfSurface`, and every minimizer equals `U` or `V`.
-3. `minimum_surface_box_not_unique`: refutes universal uniqueness across `n ≥ 1` and `k ≥ 2`.
-4. `nonunique_every_dimension`: for every dimension `k ≥ 3`, there exists a positive integer volume
-   `n ≥ 1` for which the sorted minimum-surface integral box of dimension `k` is not unique.
+1. `not_green_44`: exact logical negation of `green_44` in `FormalConjectures`.
+2. `explicit_witness_100000`: exhibits 1,000 primes `20011 ≤ p_0 < ... < p_999 = 31607 < 100000^(9/10)`
+   with upper-half forbidden residue sets `|A_i| = p_i / 2` whose exact survivor set in
+   `[1, 100000]` is `[1, 10005]` (`10 * 10005 = 100050 > 100000`).
+3. `half_density_lower_bound`: general unconditional quadratic-loss interval-band lower bound
+   `N / 2 ≤ |survivors| + (P - m) * (N / m) * (N / m + 1) / 2` for arbitrary finite families of
+   moduli `m ≤ q_i ≤ P` removing upper-half residues `x % q_i ≥ (q_i + 1) / 2`.
+4. `not_eventual_green_44`: proves that even the eventual (`N ≥ N₀`) version of `green_44` fails
+   whenever 1,000 primes cluster in short intervals satisfying `closePrimes N 2 q`.
 -/
 
-namespace IntegralBoxUniqueness
+namespace Green44
 
-/-- A finite domain containing every positive integer edge tuple of volume `n`. -/
-abbrev SideTuple (n k : ℕ) := Fin k → Fin (n + 1)
+/-- Index type for the 1,000 sieving primes in Green's Open Problem 44. -/
+abbrev Idx := Fin 1000
 
-/-- Half the surface area of an integral box: the sum of the products of all but one edge. -/
-def halfSurfaceArea {n k : ℕ} (d : SideTuple n k) : ℕ :=
-  ∑ i : Fin k, ∏ j ∈ Finset.univ.erase i, (d j : ℕ)
+/-- A tuple of 1,000 primes `q` is admissible at scale `N` if all entries are prime, strictly
+increasing, and bounded by `q 999 < N^(9/10)` (written division-free as `(q 999)^10 < N^9`). -/
+def admissible (N : ℕ) (q : Idx → ℕ) : Prop :=
+  (∀ i, (q i).Prime) ∧ StrictMono q ∧ (q 999) ^ 10 < N ^ 9
 
-/-- Admissible edge tuples have positive entries, nondecreasing order (`Monotone`), and product `n`. -/
-def IsAdmissible {n k : ℕ} (d : SideTuple n k) : Prop :=
-  (∀ i, 0 < (d i : ℕ)) ∧ Monotone d ∧ (∏ i, (d i : ℕ)) = n
+/-- Close-prime cluster condition with quadratic drift parameter `c`: `q` is admissible at `N`,
+starts above `(1/2) * N^(9/10)`, and satisfies `c * (1 + (q 999 - q 0) * (N / q 0) * (N / q 0 + 1)) ≤ N`. -/
+def closePrimes (N c : ℕ) (q : Idx → ℕ) : Prop :=
+  admissible N q ∧
+  N ^ 9 ≤ (2 * q 0) ^ 10 ∧
+  c * (1 + (q 999 - q 0) * (N / q 0) * (N / q 0 + 1)) ≤ N
 
-/-- An admissible tuple minimizes half the surface area among all admissible tuples of volume `n`. -/
-def IsMinimizer {n k : ℕ} (d : SideTuple n k) : Prop :=
-  IsAdmissible d ∧
-    ∀ e : SideTuple n k, IsAdmissible e → halfSurfaceArea d ≤ halfSurfaceArea e
+/-- Eventual (`N ≥ N₀`) version of Green's Open Problem 44. -/
+def eventualGreen44 : Prop :=
+  ∃ N₀ : ℕ, ∀ N ≥ N₀,
+    ∀ (q : Idx → ℕ) (A : (i : Idx) → Finset (ZMod (q i))),
+      admissible N q →
+      (∀ i, (A i).card = q i / 2) →
+      10 * ((Finset.Icc 1 N).filter (fun x => ∀ i, (x : ZMod (q i)) ∉ A i)).card ≤ N
 
-/-- Explicit 9-prime three-dimensional counterexample volume
-`N = 4027 * 6397 * 8101 * 93861839 * 154582871 * 197475821 * 1829498161 * 2905031119 * 3678506239`. -/
-def witnessVolume : ℕ :=
-  11690019394840846825300779926512055862171664484282937731685187031
-
-/-- Exact minimum half-surface area `H` over all admissible 3-tuples of volume `witnessVolume`. -/
-def witnessMinHalfSurface : ℕ :=
-  15455429592062221110864430748931038206158711
-
-/-- **Dimension-Two Uniqueness** (Rotgé–Tenenbaum `k = 2` baseline): for every positive integer
-volume `n ≥ 1`, there exists a unique sorted pair of positive edge lengths minimizing half the
-surface area. -/
-theorem minimum_surface_box_unique_two :
-    ∀ n : ℕ, 1 ≤ n → ∃! d : SideTuple n 2, IsMinimizer d := by
+/-- **Unconditional Refutation of `green_44`**: exact logical negation of the theorem statement
+`Green44.green_44` in `FormalConjectures/GreensOpenProblems/44.lean`. -/
+theorem not_green_44 :
+    ¬ (∀ (N : ℕ) (p : Fin 1000 → ℕ) (A : (i : Fin 1000) → Finset (ZMod (p i))),
+      let remaining := (Finset.Icc 1 N).filter (fun x => ∀ i, (x : ZMod (p i)) ∉ A i)
+      (∀ i, (p i).Prime) →
+      StrictMono p →
+      (p 999) ^ 10 < N ^ 9 →
+      (∀ i, (A i).card = (p i) / 2) →
+      10 * remaining.card ≤ N) := by
   sorry
 
-/-- **Explicit Three-Dimensional Counterexample and Complete Minimizer Classification**: at the
-9-prime product `witnessVolume ≥ 1`, there exist two distinct sorted boxes `U ≠ V` in
-`SideTuple witnessVolume 3` with half-surface area `witnessMinHalfSurface`, and a 3-tuple is a
-global minimizer if and only if it equals `U` or `V`. -/
-theorem three_dimensional_explicit_counterexample :
-    1 ≤ witnessVolume ∧
-    ∃ U V : SideTuple witnessVolume 3,
-      U ≠ V ∧
-      halfSurfaceArea U = witnessMinHalfSurface ∧
-      halfSurfaceArea V = witnessMinHalfSurface ∧
-      ∀ d : SideTuple witnessVolume 3, IsMinimizer d ↔ d = U ∨ d = V := by
+/-- **Explicit Scale-`100000` Counterexample Witness**: exhibits 1,000 strictly increasing primes
+`q` with `(q 999)^10 < 100000^9` and forbidden sets `|A i| = q i / 2` whose exact set of survivors
+in `[1, 100000]` is `[1, 10005]` (cardinality `10005 > 100000 / 10`). -/
+theorem explicit_witness_100000 :
+    ∃ (q : Fin 1000 → ℕ) (A : (i : Fin 1000) → Finset (ZMod (q i))),
+      (∀ i, (q i).Prime) ∧
+      StrictMono q ∧
+      (q 999) ^ 10 < 100000 ^ 9 ∧
+      (∀ i, (A i).card = (q i) / 2) ∧
+      (Finset.Icc 1 100000).filter (fun x => ∀ i, (x : ZMod (q i)) ∉ A i) =
+        Finset.Icc 1 10005 := by
   sorry
 
-/-- **Refutation of the Rotgé–Tenenbaum Uniqueness Question**: it is false that every positive
-volume `n ≥ 1` and every dimension `k ≥ 2` admit a unique sorted minimum-surface integral box. -/
-theorem minimum_surface_box_not_unique :
-    ¬ (∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, 2 ≤ k → ∃! d : SideTuple n k, IsMinimizer d) := by
+/-- **Unconditional Half-Density Interval-Band Lower Bound**: for any finite family of moduli
+`0 < m ≤ q i ≤ P`, the number of integers in `[1, N]` with residue strictly below `(q i + 1) / 2`
+for every `i` is at least `N / 2 - (P - m) * (N / m) * (N / m + 1) / 2`. -/
+theorem half_density_lower_bound :
+    ∀ {ι : Type} [Fintype ι] (N m P : ℕ) (q : ι → ℕ),
+      0 < m → m ≤ P → (∀ i, m ≤ q i) → (∀ i, q i ≤ P) →
+      N / 2 ≤ ((Finset.Icc 1 N).filter (fun x => ∀ i, x % q i < (q i + 1) / 2)).card +
+        (P - m) * (N / m) * (N / m + 1) / 2 := by
   sorry
 
-/-- **Non-Uniqueness in Every Dimension `k ≥ 3`**: for every dimension `k ≥ 3`, there exists a
-positive volume `n ≥ 1` admitting at least two distinct sorted minimum-surface integral boxes
-(hence failing `∃! d : SideTuple n k, IsMinimizer d`). -/
-theorem nonunique_every_dimension :
-    ∀ k : ℕ, 3 ≤ k → ∃ n : ℕ, 1 ≤ n ∧ ¬ (∃! d : SideTuple n k, IsMinimizer d) := by
+/-- **Conditional Asymptotic Refutation of Eventual Green #44**: if for all sufficiently large `N`
+there exist 1,000 primes satisfying the short-interval clustering condition `closePrimes N 2 q`,
+then even the eventual (`N ≥ N₀`) version `eventualGreen44` is false. -/
+theorem not_eventual_green_44 :
+    (∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ q : Idx → ℕ, closePrimes N 2 q) →
+    ¬ eventualGreen44 := by
   sorry
 
-end IntegralBoxUniqueness
+end Green44

@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Dimensional Classification and Higher-Dimensional Non-Uniqueness of Minimum-Surface Integral Boxes"
+  description: >-
+    Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization establishing the
+    known two-dimensional uniqueness baseline and resolving in the negative for
+    every dimension k >= 3 the open uniqueness question of J. Rotgé and
+    G. Tenenbaum (arXiv:2602.02349, February 2026, Section 1, equation (1.1) and
+    the open question immediately following it) on minimum-surface positive integer
+    boxes of fixed volume n, using the exact definitions of Google DeepMind's
+    FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean. This mixed
+    development proves four theorems across all k >= 2: (1) in dimension k = 2, an
+    independent elementary proof (via finite minimum existence and the integer
+    quadratic factorization (a - c)(a - d) = 0, without invoking the sqrt(n)
+    divisor characterization of equation (1.1)) of the known result that for every
+    positive volume n >= 1 there exists a unique sorted pair of positive integer
+    edge lengths minimizing half the surface area (minimum_surface_box_unique_two);
+    (2) in dimension k = 3, a newly contributed explicit 9-prime squarefree
+    counterexample by Aleksei Voskresenskii at witnessVolume = 4027 * 6397 * 8101 *
+    93861839 * 154582871 * 197475821 * 1829498161 * 2905031119 * 3678506239, where
+    two distinct sorted integral boxes U != V achieve the exact global minimum
+    half-surface area witnessMinHalfSurface and an admissible 3-tuple minimizes half
+    the surface area if and only if it equals U or V
+    (three_dimensional_explicit_counterexample); (3) the negative resolution of
+    universal uniqueness across all n >= 1 and k >= 2
+    (minimum_surface_box_not_unique); and (4) a newly contributed higher-dimensional
+    extension by Aleksei Voskresenskii proving, by inductively adjoining primes
+    strictly exceeding the current volume and establishing an exact surface
+    lower-bound lifting theorem (lower_lift and collision_lift), that non-uniqueness
+    occurs in every dimension k >= 3 (nonunique_every_dimension).
+  authors:
+    - "Aleksei Voskresenskii"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Aleksei Voskresenskii"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11A51", "11D72", "52B10"]
+
+sources:
+  - title: "On integral boxes of minimal surface"
+    authors:
+      - "J. Rotgé"
+      - "G. Tenenbaum"
+    id: "https://arxiv.org/abs/2602.02349"
+    type: "paper"
+    location: "arXiv:2602.02349v1 [math.NT], February 2026, Section 1 (Introduction, equation (1.1) and the open question immediately following it)"
+    relationship: "independently-proves"
+    note: >-
+      Mixed submission combining an independent proof of the known dimension-two
+      uniqueness theorem stated in Section 1 (equation (1.1), citing Tenenbaum 1987)
+      with original negative results resolving the authors' open higher-dimensional
+      uniqueness question. Specifically: (1) minimum_surface_box_unique_two
+      independently proves the known k = 2 uniqueness theorem directly via finite
+      minimum existence on SideTuple n 2 and elementary integer quadratic
+      factorization (a - c)(a - d) = 0 for ordered positive pairs with equal product
+      and sum, rather than formalizing the sqrt(n) divisor formula of equation (1.1);
+      and (2) three_dimensional_explicit_counterexample,
+      minimum_surface_box_not_unique, and nonunique_every_dimension are original
+      contributions by Aleksei Voskresenskii first presented directly in this Lean 4
+      development (no separate external manuscript exists), constructing an explicit
+      nine-prime squarefree three-dimensional counterexample witnessVolume with
+      complete two-minimizer classification and extending non-uniqueness inductively
+      via prime-extension lifting (p > n) to every dimension k >= 3.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean"
+    relationship: "adapts"
+    note: >-
+      Uses character-for-character identical definitions of SideTuple, halfSurfaceArea,
+      IsAdmissible, and IsMinimizer, and directly refutes the open theorem statement
+      minimum_surface_box_unique posed there.
+
+status:
+  scope: >-
+    Complete sorry-free formalization of all four advertised theorems in Challenge.lean:
+    (1) minimum_surface_box_unique_two proves uniqueness of the sorted minimum-surface
+    integral box for all volumes n >= 1 in dimension k = 2;
+    (2) three_dimensional_explicit_counterexample proves 1 <= witnessVolume and exhibits
+    two distinct sorted 3-tuples U != V of volume witnessVolume and half-surface area
+    witnessMinHalfSurface, proving that IsMinimizer d <-> d = U or d = V across all
+    d : SideTuple witnessVolume 3 by certifying primality of all nine prime factors of
+    witnessVolume, pruning all 2^9 = 512 divisors via the division-free AM-GM inequality
+    4 * N * d^3 <= (H * d - N)^2 to six candidate edge lengths, and checking all 6^3 = 216
+    candidate triples;
+    (3) minimum_surface_box_not_unique proves the exact negation of universal uniqueness
+    across n >= 1 and k >= 2;
+    (4) nonunique_every_dimension proves that for every k >= 3 there exists n >= 1 such
+    that ExistsUnique IsMinimizer fails on SideTuple n k, obtained inductively by
+    multiplying a k-dimensional collision volume n by a prime p > n and proving that
+    every (k + 1)-dimensional factorization of n * p has half-surface area at least
+    n + p * A whenever every k-dimensional factorization of n has half-surface area at
+    least A. Finding the smallest 3D counterexample volume n >= 1 (which must exceed the
+    10^8 search range reported by Rotgé and Tenenbaum) is outside the scope of this
+    package.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra"
+        - "claude-opus-5.5"
+        - "gemini-4-carbon"
+      framework: "Cross-Architecture Adversarial Falsification & Quantifier Audit Protocol + Google Antigravity"
+      tool_setup: >-
+        Exact number-theoretic search for balanced 3x3 prime-product Latin-like
+        factorization collisions, exhaustive 3,281-partition verification in Python,
+        and complete Lean 4.37.1 + Mathlib v4.37.1 formalization using Pratt primality
+        certificates, division-free AM-GM divisor pruning, and prime-extension dimension
+        lifting, verified with zero sorry and zero native_decide.
+      cost:
+        wall_time: "1 hour"
+        spend_usd: "subscription-based"
+        hardware: "Linux 12-thread verification node + Windows workstation"
+      prompting_notes: >-
+        Automated counterexample search targeted 9-prime products admitting two distinct
+        3-factor partitions with matched elementary symmetric sums e_2 and e_3 and no
+        closer competitor factorization, followed by quantifier audit and Lean 4 proof
+        synthesis.
+  spend_usd: "subscription-based"
+  notes: >-
+    Research directed and audited by Aleksei Voskresenskii (ORCID 0009-0001-8385-9704),
+    with complete machine-checked proofs in Lean 4.37.1 + Mathlib v4.37.1.
+
+fidelity:
+  divergences: >-
+    The definitions SideTuple, halfSurfaceArea, IsAdmissible, and IsMinimizer match
+    FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean verbatim, and
+    minimum_surface_box_not_unique is the exact logical negation of the open question
+    minimum_surface_box_unique posed there (after Rotgé and Tenenbaum, arXiv:2602.02349,
+    Section 1). For the known two-dimensional uniqueness result
+    minimum_surface_box_unique_two, the Lean proof establishes uniqueness directly via
+    finite minimum existence on SideTuple n 2 and the elementary integer quadratic
+    factorization (a - c)(a - d) = 0 rather than formalizing the explicit sqrt(n)
+    divisor formula of equation (1.1) in Rotgé and Tenenbaum.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Human author self-assessment by Aleksei Voskresenskii (no external human peer review
+    prior to submission): verified character-for-character definitional compatibility
+    with FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean, independently
+    checked primality of all nine factors and exhaustive optimality over all unordered
+    3-factor partitions of witnessVolume, audited all Lean modules for absence of sorry,
+    native_decide, or non-standard axioms, and verified Challenge/Solution compatibility.
+
+alignment:
+  namespace: "IntegralBoxUniqueness"
+  statements:
+    - source: "Rotgé-Tenenbaum (arXiv:2602.02349, Section 1, equation (1.1)): Known uniqueness of minimum-surface integral rectangles in dimension k = 2 (proved independently via (a - c)(a - d) = 0)"
+      lean: "IntegralBoxUniqueness.minimum_surface_box_unique_two"
+      module: "Solution"
+      status: "proved"
+      note: "Independently proves ExistsUnique IsMinimizer on SideTuple n 2 for every volume n >= 1 via finite minimum existence and elementary integer quadratic factorization."
+    - source: "New contribution by Aleksei Voskresenskii (first presented in this formalization): Explicit 9-prime 3D counterexample and complete two-minimizer classification"
+      lean: "IntegralBoxUniqueness.three_dimensional_explicit_counterexample"
+      module: "Solution"
+      status: "proved"
+      note: "Exhibits two distinct sorted minimizers U != V of volume witnessVolume and half-surface area witnessMinHalfSurface, proving IsMinimizer d <-> d = U or d = V across all d : SideTuple witnessVolume 3."
+    - source: "New contribution by Aleksei Voskresenskii (negating Rotgé-Tenenbaum arXiv:2602.02349 open question / FormalConjectures minimum_surface_box_unique)"
+      lean: "IntegralBoxUniqueness.minimum_surface_box_not_unique"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the negation of (forall n >= 1, forall k >= 2, ExistsUnique d : SideTuple n k, IsMinimizer d) from the explicit 9-prime 3D counterexample."
+    - source: "New contribution by Aleksei Voskresenskii (first presented in this formalization): Extension of non-uniqueness of minimum-surface integral boxes to every dimension k >= 3"
+      lean: "IntegralBoxUniqueness.nonunique_every_dimension"
+      module: "Solution"
+      status: "proved"
+      note: "Proves by inductive prime-extension lifting (p > n) that for every k >= 3 there exists n >= 1 failing ExistsUnique IsMinimizer on SideTuple n k."
+
+acknowledgements: >-
+  J. Rotgé and G. Tenenbaum for posing the open question in arXiv:2602.02349, the Google
+  DeepMind Formal Conjectures authors for the Lean problem formulation, and the Lean 4,
+  Mathlib4, leanprover/comparator, and Palomar Registry maintainers.

@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IntegralBoxUniqueness.minimum_surface_box_unique_two",
+    "IntegralBoxUniqueness.three_dimensional_explicit_counterexample",
+    "IntegralBoxUniqueness.minimum_surface_box_not_unique",
+    "IntegralBoxUniqueness.nonunique_every_dimension"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

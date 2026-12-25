@@ -1,0 +1,32 @@
+{
+  "title": "Refutation and Half-Density Interval-Band Lower Bounds for Ben Green's Open Problem 44",
+  "upload_type": "software",
+  "description": "<p>Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization resolving in the negative the exact Lean formulation of Ben Green's Open Problem 44 in Google DeepMind's FormalConjectures/GreensOpenProblems/44.lean (closely related to Erdős Problem 1202) and proving general upper-half residue-sieve lower bounds. Specifically: (1) not_green_44 proves the exact logical negation of Green44.green_44; (2) explicit_witness_100000 constructs and certifies inside the Lean kernel an explicit compact counterexample at N = 100000 using 1,000 primes in [20011, 31607] (certified via coprimality with 177! since 31607 < 178^2 and 31607^10 < 100000^9), proving via three anchor primes (20011, 25013, 31607) that the exact survivor set avoiding the upper-half residue sets |A_i| = p_i / 2 is [1, 10005] of size 10005 > 100000 / 10; (3) half_density_lower_bound proves the general unconditional interval-band inequality N / 2 <= |survivors| + (P - m) * (N / m) * (N / m + 1) / 2 for arbitrary finite modulus families 0 < m <= q_i <= P; and (4) not_eventual_green_44 shows that even the eventual (N >= N_0) formulation fails whenever 1,000 primes cluster in short intervals below N^(9/10) satisfying closePrimes N 2 q.</p><p>Verified with zero <code>sorry</code> and zero <code>native_decide</code> across three independent Lean 4 kernels (<code>Lean v4.37.1</code>, <code>con-ron</code>, and <code>NanoDa</code>) via <code>lake comparator</code>, accompanying <em>Action Sufficiency, Resource Economy, and Distributed Intelligence</em> (<a href=\"https://doi.org/10.5281/zenodo.25601139\">doi:10.5281/zenodo.25601139</a>).</p>",
+  "creators": [
+    {
+      "name": "Voskresenskii, Aleksei",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0001-8385-9704"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Ben Green open problems",
+    "sieve theory",
+    "number theory",
+    "Action Sufficiency Theory"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25601139",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/patators-commits/green-44-sieve-disproof",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
